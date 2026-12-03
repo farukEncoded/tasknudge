@@ -1,5 +1,10 @@
 # Plan: Sheet Task Reminder
 
+> **Status (2026-12-04):** built as TaskNudge 1.0.0. This is the original design; where they differ, the code,
+> [SETUP.md](SETUP.md) and `.ai/DECISIONS.md` win: the timer runs every minute with a fast path (D-014, D-015),
+> repeat tasks create one row per occurrence (D-012), Telegram buttons are in v1 (D-013), owner alerts are
+> grouped and only for sent tasks (D-016).
+
 Planner: claude-desktop/opus-5.5 · 2026-12-04 · Status: proposed, awaiting user OK on open questions (bottom).
 
 ## 1. The product in one paragraph

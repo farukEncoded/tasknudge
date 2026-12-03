@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TaskNudge simulator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.4 Arial, Helvetica, sans-serif; color: #202124; background: #f1f3f4; height: 100vh; display: flex; flex-direction: column; }
+  button { font: inherit; cursor: pointer; border: 1px solid #dadce0; background: #fff; border-radius: 4px; padding: 4px 10px; color: #202124; }
+  button:hover { background: #f8f9fa; }
+  button.primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  button.primary:hover { background: #1765cc; }
+  header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #fff; border-bottom: 1px solid #dadce0; flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0 8px 0 0; }
+  .clock { font-weight: bold; background: #e8f0fe; color: #174ea6; padding: 4px 10px; border-radius: 12px; }
+  .sep { width: 1px; height: 22px; background: #dadce0; margin: 0 4px; }
+  .grow { flex: 1; }
+  .menu { position: relative; }
+  .menu-list { display: none; position: absolute; top: 30px; left: 0; z-index: 20; background: #fff; border: 1px solid #dadce0; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.15); min-width: 260px; padding: 4px 0; }
+  .menu.open .menu-list { display: block; }
+  .menu-list div { padding: 7px 14px; cursor: pointer; white-space: nowrap; }
+  .menu-list div:hover { background: #f1f3f4; }
+  .menu-list hr { border: 0; border-top: 1px solid #e0e0e0; margin: 4px 0; }
+  .note { padding: 6px 12px; background: #fef7e0; border-bottom: 1px solid #f9e3a3; font-size: 12px; }
+  .note code { background: #fff; border: 1px solid #f1d78a; padding: 1px 4px; border-radius: 3px; }
+  main { flex: 1; display: flex; min-height: 0; }
+  .sheet { flex: 1; display: flex; flex-direction: column; min-width: 0; background: #fff; }
+  .grid { flex: 1; overflow: auto; }
+  table { border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid #e2e3e3; padding: 3px 6px; height: 26px; max-width: 320px; vertical-align: middle; }
+  td.rn, th.rn { background: #f8f9fa; color: #5f6368; text-align: center; min-width: 34px; cursor: pointer; position: sticky; left: 0; }
+  tr.sel td.rn { background: #d3e3fd; color: #0b57d0; font-weight: bold; }
+  tr.sel td { background: #f1f6fe; }
+  tr.head td { background: #3c4043; color: #fff; font-weight: bold; position: sticky; top: 0; z-index: 2; }
+  tr.head td.rn { background: #3c4043; z-index: 3; }
+  td.edit { cursor: text; }
+  td.edit:hover { outline: 2px solid #c2d7fb; outline-offset: -2px; }
+  td.auto { color: #5f6368; background: #fafafa; }
+  td.cb { text-align: center; }
+  td input[type=text], td input[type=date], td select { width: 100%; min-width: 120px; font: inherit; padding: 2px; border: 2px solid #1a73e8; }
+  td .wrap { white-space: pre-wrap; word-break: break-word; }
+  .tabs { display: flex; gap: 2px; padding: 0 8px; background: #f1f3f4; border-top: 1px solid #dadce0; }
+  .tabs div { padding: 7px 16px; cursor: pointer; color: #444; border-radius: 0 0 6px 6px; }
+  .tabs div.on { background: #fff; color: #188038; font-weight: bold; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+  .side { width: 300px; border-left: 1px solid #dadce0; background: #fff; display: flex; flex-direction: column; }
+  .side .bar { padding: 8px 12px; border-bottom: 1px solid #dadce0; display: flex; align-items: center; font-weight: bold; }
+  .side iframe { flex: 1; border: 0; width: 100%; }
+  .phone { width: 340px; border-left: 1px solid #dadce0; display: flex; flex-direction: column; background: #d9e4ec; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: #fff; border-bottom: 1px solid #dadce0; }
+  .chip { padding: 4px 10px; border-radius: 14px; background: #f1f3f4; cursor: pointer; position: relative; }
+  .chip.on { background: #2aabee; color: #fff; }
+  .chip .badge { position: absolute; top: -5px; right: -5px; background: #e53935; color: #fff; font-size: 10px; border-radius: 8px; padding: 0 5px; }
+  .tg-head { background: #517da2; color: #fff; padding: 8px 12px; }
+  .tg-head small { display: block; opacity: .8; }
+  .chat { flex: 1; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .bubble { background: #fff; border-radius: 10px; padding: 8px 10px; max-width: 95%; box-shadow: 0 1px 1px rgba(0,0,0,.12); white-space: pre-wrap; word-break: break-word; }
+  .bubble.me { align-self: flex-end; background: #effdde; }
+  .bubble .ed { display: block; text-align: right; font-size: 10px; color: #8a8a8a; }
+  .kb { display: flex; gap: 4px; margin-top: 4px; }
+  .kb button { flex: 1; background: rgba(81,125,162,.85); color: #fff; border: 0; border-radius: 6px; padding: 7px 4px; }
+  .kb button:hover { background: #517da2; }
+  .compose { display: flex; gap: 6px; padding: 8px; background: #fff; }
+  .compose input { flex: 1; padding: 6px; border: 1px solid #dadce0; border-radius: 4px; font: inherit; }
+  .empty { color: #5f6368; text-align: center; padding: 20px 10px; }
+  .toast { position: fixed; bottom: 16px; left: 16px; background: #323232; color: #fff; padding: 10px 14px; border-radius: 4px; max-width: 420px; z-index: 30; display: none; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; align-items: center; justify-content: center; z-index: 40; }
+  .modal > div { background: #fff; padding: 20px 24px; border-radius: 8px; max-width: 460px; white-space: pre-wrap; }
+  .modal h3 { margin: 0 0 10px; }
+  .modal .actions { text-align: right; margin-top: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔔 TaskNudge simulator</h1>
+  <span class="clock" id="clock">…</span>
+  <button onclick="act({type:'advance', minutes:1})" title="Moves the clock 1 minute; the timer runs">+1 min</button>
+  <button onclick="act({type:'advance', minutes:60})">+1 hour</button>
+  <button onclick="act({type:'advance', minutes:'morning'})">→ next send time</button>
+  <button onclick="act({type:'advance', minutes:1440})">+1 day</button>
+  <span class="sep"></span>
+  <div class="menu" id="menu">
+    <button onclick="toggleMenu(event)">🔔 TaskNudge ▾</button>
+    <div class="menu-list">
+      <div onclick="reloadSidebar()">Setup &amp; status</div>
+      <hr>
+      <div onclick="menu('tnMenuSendNow')">Send reminder now (selected rows)</div>
+      <div onclick="menu('tnMenuCreateRepeats')">Create repeat rows (selected rows)</div>
+      <div onclick="menu('tnMenuDeleteRepeats')">Delete repeat rows (selected rows)</div>
+      <div onclick="menu('tnMenuNewInvite', 'People')">New invite link (selected person)</div>
+      <hr>
+      <div onclick="menu('tnMenuRepair')">Repair sheet layout</div>
+    </div>
+  </div>
+  <span class="grow"></span>
+  <button onclick="act({type:'sample'}).then(reloadSidebar)" title="Connects the demo bot and three people (Owner, Rahim, Nadia)">Sample team</button>
+  <label><input type="checkbox" id="showHidden" onchange="render()"> show hidden columns</label>
+  <button onclick="if (confirm('Start over with an empty sheet?')) act({type:'reset'}).then(reloadSidebar)">Reset</button>
+</header>
+<div class="note" id="note">
+  Everything here is pretend: a fake Google Sheet and a fake Telegram, running the real TaskNudge code. Nothing leaves this computer.
+  Demo bot token for step 1: <code id="token"></code> <button onclick="copyToken()">Copy</button>
+</div>
+<main>
+  <section class="sheet">
+    <div class="grid" id="grid"></div>
+    <div class="tabs" id="tabs"></div>
+  </section>
+  <aside class="side">
+    <div class="bar">TaskNudge <span class="grow"></span><button onclick="reloadSidebar()" title="Close and reopen">↻</button></div>
+    <iframe id="sidebar" src="/sidebar"></iframe>
+  </aside>
+  <aside class="phone">
+    <div class="chips" id="chips"></div>
+    <div class="tg-head" id="tgHead">Telegram</div>
+    <div class="chat" id="chat"></div>
+    <div class="compose">
+      <input id="say" placeholder="Message the bot, e.g. /tasks" onkeydown="if (event.key === 'Enter') say()">
+      <button onclick="say()">Send</button>
+    </div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div><h3 id="mTitle"></h3><div id="mBody"></div><div class="actions"><button class="primary" onclick="closeModal()">OK</button></div></div></div>
+
+<script>
+let S = null;          // last state from the server
+let lastJson = '';
+let tab = 'Tasks';
+let selRow = 2;
+let person = null;
+let seen = {};          // person → message count already seen
+let editing = false;
+let lastAlerts = -1;
+let lastToast = '';
+
+const WIDTH = { Task: 220, Notes: 180, 'Next reminder': 190, 'Last sent': 130, 'Repeat task': 140, 'Remind how often': 120,
+  'Invite link': 300, Telegram: 200, 'What happened': 380, When: 130, Name: 140, '': 90 };
+const AUTO = { Tasks: ['ID', 'Next reminder', 'Last sent', '_state'], People: ['Telegram', 'Invite link', '_code', '_chat'] };
+
+function el(tag, attrs, text) {
+  const e = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach((k) => { if (k === 'class') e.className = attrs[k]; else e.setAttribute(k, attrs[k]); });
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+async function load(force) {
+  const r = await fetch('/state');
+  const json = await r.text();
+  if (!force && json === lastJson) return;
+  lastJson = json;
+  S = JSON.parse(json);
+  if (!editing) render();
+}
+
+async function act(a) {
+  const r = await fetch('/act', { method: 'POST', body: JSON.stringify(a) });
+  const j = await r.json();
+  if (!j.ok) showModal('Error', j.error);
+  await load(true);
+}
+
+function render() {
+  if (!S) return;
+  document.getElementById('clock').textContent = S.nowPretty + ' (' + S.tz + ')';
+  document.getElementById('token').textContent = S.token;
+  renderTabs();
+  renderGrid();
+  renderPhone();
+  const t = S.toasts[S.toasts.length - 1];
+  if (t && t !== lastToast) { lastToast = t; toast(t); }
+  if (S.alertCount > lastAlerts) {
+    const fresh = lastAlerts > 0 || S.alertCount === 1;
+    lastAlerts = S.alertCount;
+    if (fresh && S.alerts[0].buttons !== 'YES_NO') showModal(S.alerts[0].title, S.alerts[0].msg);
+  }
+}
+
+function renderTabs() {
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+  S.tabs.forEach((t) => {
+    const d = el('div', { class: t.name === tab ? 'on' : '' }, t.name);
+    d.onclick = () => { tab = t.name; selRow = 2; render(); };
+    tabs.appendChild(d);
+  });
+}
+
+function renderGrid() {
+  const t = S.tabs.find((x) => x.name === tab) || S.tabs[0];
+  const grid = document.getElementById('grid');
+  const showHidden = document.getElementById('showHidden').checked;
+  const head = t.rows[0].map((c) => c.v);
+  const cols = head.map((h, i) => i).filter((i) => showHidden || t.hidden.indexOf(i + 1) < 0);
+  const table = el('table');
+  const extra = tab === 'Tasks' || tab === 'People' ? 3 : 0;
+  const total = t.rows.length + extra;
+  for (let r = 0; r < total; r++) {
+    const row = t.rows[r] || head.map(() => ({ t: 's', v: '' }));
+    const tr = el('tr', { class: r === 0 ? 'head' : (r + 1 === selRow ? 'sel' : '') });
+    const rn = el('td', { class: 'rn' }, String(r + 1));
+    rn.onclick = () => { selRow = r + 1; render(); };
+    tr.appendChild(rn);
+    cols.forEach((c) => {
+      const cell = row[c] || { t: 's', v: '' };
+      const td = el('td');
+      if (r > 0) fillCell(td, t.name, r + 1, c + 1, head[c], cell, row);
+      else td.textContent = cell.v;
+      td.style.minWidth = (WIDTH[head[c]] || 90) + 'px';
+      tr.appendChild(td);
+    });
+    table.appendChild(tr);
+  }
+  const keep = grid.scrollTop;
+  grid.innerHTML = '';
+  grid.appendChild(table);
+  grid.scrollTop = keep;
+}
+
+/** The editor that a cell gets, or null if it is read-only. */
+function editorFor(tabName, header, row) {
+  if (tabName === 'Tasks') {
+    if (AUTO.Tasks.indexOf(header) >= 0) return null;
+    return S.options.Tasks[header] || { text: true };
+  }
+  if (tabName === 'People') return header === 'Name' ? { text: true } : null;
+  if (tabName === 'Settings') {
+    if (header === '') return null;
+    const label = row[0] && row[0].v;
+    const o = S.options.settings[label];
+    if (!o || o.readOnly) return null;
+    return o;
+  }
+  return null;
+}
+
+function fillCell(td, tabName, r, c, header, cell, row) {
+  let ed = editorFor(tabName, header, row);
+  if (tabName === 'Settings' && c !== 2) ed = null;
+  if (cell.t === 'bool' || (ed && ed.checkbox)) {
+    td.className = 'cb';
+    const box = el('input', { type: 'checkbox' });
+    box.checked = cell.v === true;
+    box.disabled = !ed;
+    box.onchange = () => act({ type: 'cell', tab: tabName, row: r, col: c, value: box.checked });
+    td.appendChild(box);
+    return;
+  }
+  const span = el('div', { class: 'wrap' }, cell.v);
+  td.appendChild(span);
+  if (!ed) { td.className = AUTO[tabName] && AUTO[tabName].indexOf(header) >= 0 ? 'auto' : ''; return; }
+  td.className = 'edit';
+  td.onclick = () => {
+    if (td.querySelector('input,select')) return;
+    selRow = r;
+    editing = true;
+    let input;
+    if (ed.date) {
+      input = el('input', { type: 'date' });
+      input.value = cell.iso || '';
+    } else if (ed.list && !ed.free) {
+      input = el('select');
+      const list = [''].concat(ed.list.filter((x) => x !== ''));
+      list.forEach((o) => { const opt = el('option', { value: o }, o || '—'); input.appendChild(opt); });
+      input.value = cell.v;
+    } else {
+      input = el('input', { type: 'text' });
+      if (ed.list) {
+        const id = 'dl' + Math.random().toString(36).slice(2);
+        const dl = el('datalist', { id });
+        ed.list.forEach((o) => dl.appendChild(el('option', { value: o })));
+        td.appendChild(dl);
+        input.setAttribute('list', id);
+      }
+      input.value = cell.v;
+    }
+    td.replaceChild(input, span);
+    input.focus();
+    let done = false;
+    const commit = (save) => {
+      if (done) return;
+      done = true;
+      editing = false;
+      if (save && input.value !== (cell.iso || cell.v)) act({ type: 'cell', tab: tabName, row: r, col: c, value: input.value });
+      else render();
+    };
+    input.onkeydown = (e) => { if (e.key === 'Enter') commit(true); if (e.key === 'Escape') commit(false); };
+    input.onblur = () => commit(true);
+    if (input.tagName === 'SELECT') input.onchange = () => commit(true);
+  };
+}
+
+function renderPhone() {
+  const chips = document.getElementById('chips');
+  chips.innerHTML = '';
+  if (!S.people.length) {
+    chips.appendChild(el('span', { class: 'empty' }, 'Add people on the People tab to see their Telegram here.'));
+  }
+  if (person && !S.people.find((p) => p.name === person)) person = null;
+  // Jump to whoever just got a new message.
+  S.people.forEach((p) => {
+    if (seen[p.name] != null && p.messages.length > seen[p.name] && p.name !== person) person = p.name;
+  });
+  if (!person && S.people.length) person = S.people[0].name;
+  S.people.forEach((p) => {
+    const chip = el('div', { class: 'chip' + (p.name === person ? ' on' : '') }, (p.connected ? '✅ ' : '⏳ ') + p.name);
+    chip.onclick = () => { person = p.name; render(); };
+    chips.appendChild(chip);
+  });
+  const p = S.people.find((x) => x.name === person);
+  const head = document.getElementById('tgHead');
+  const chat = document.getElementById('chat');
+  const keep = chat.scrollTop;
+  const wasAtEnd = chat.scrollTop + chat.clientHeight >= chat.scrollHeight - 30;
+  chat.innerHTML = '';
+  if (!p) { head.textContent = 'Telegram'; return; }
+  const bot = (S.tabs.find((t) => t.name === 'Settings').rows.find((r) => r[0] && r[0].v === 'Bot') || [])[1];
+  head.innerHTML = '';
+  head.appendChild(el('b', null, 'Telegram of ' + p.name));
+  head.appendChild(el('small', null, 'chat with ' + (bot && bot.v && bot.v[0] === '@' ? bot.v : 'your bot')));
+  if (!p.connected) {
+    const box = el('div', { class: 'empty' });
+    if (p.hasLink) {
+      box.appendChild(el('div', null, p.name + ' has not connected yet. In real life they tap their invite link and press Start.'));
+      const b = el('button', { class: 'primary', style: 'margin-top:10px' }, 'Tap invite link → Start');
+      b.onclick = () => act({ type: 'start', name: p.name });
+      box.appendChild(b);
+    } else {
+      box.textContent = 'No invite link yet. Connect the bot first (step 1 on the right).';
+    }
+    chat.appendChild(box);
+  }
+  p.messages.forEach((m) => {
+    const b = el('div', { class: 'bubble' });
+    b.innerHTML = m.html;
+    if (m.edited) b.appendChild(el('span', { class: 'ed' }, 'edited'));
+    if (m.buttons.length) {
+      m.buttons.forEach((rowBtns) => {
+        const kb = el('div', { class: 'kb' });
+        rowBtns.forEach((btn) => {
+          const bt = el('button', null, btn.text);
+          bt.onclick = () => act({ type: 'tap', name: p.name, id: m.id, data: btn.callback_data });
+          kb.appendChild(bt);
+        });
+        b.appendChild(kb);
+      });
+    }
+    chat.appendChild(b);
+  });
+  const fresh = seen[p.name] == null || p.messages.length > seen[p.name];
+  seen = Object.fromEntries(S.people.map((x) => [x.name, x.messages.length]));
+  chat.scrollTop = fresh || wasAtEnd ? chat.scrollHeight : keep;
+}
+
+function say() {
+  const i = document.getElementById('say');
+  if (!person || !i.value.trim()) return;
+  const text = i.value.trim();
+  i.value = '';
+  act({ type: 'say', name: person, text });
+}
+
+function menu(fn, onTab) {
+  document.getElementById('menu').classList.remove('open');
+  if (onTab && tab !== onTab) { showModal('Select a row first', 'Open the ' + onTab + ' tab and click a row number first.'); return; }
+  if (fn === 'tnMenuDeleteRepeats' && !confirm('Delete the repeat rows of the selected task that are not done yet?')) return;
+  act({ type: 'menu', fn, tab, row: selRow });
+}
+function toggleMenu(e) { e.stopPropagation(); document.getElementById('menu').classList.toggle('open'); }
+document.addEventListener('click', () => document.getElementById('menu').classList.remove('open'));
+function reloadSidebar() { document.getElementById('sidebar').src = '/sidebar?' + Date.now(); }
+function copyToken() { navigator.clipboard.writeText(S.token).then(() => toast('Token copied')); }
+function toast(t) {
+  const d = document.getElementById('toast');
+  d.textContent = t;
+  d.style.display = 'block';
+  clearTimeout(d._t);
+  d._t = setTimeout(() => { d.style.display = 'none'; }, 4000);
+}
+function showModal(title, body) {
+  document.getElementById('mTitle').textContent = title;
+  document.getElementById('mBody').textContent = body;
+  document.getElementById('modal').style.display = 'flex';
+}
+function closeModal() { document.getElementById('modal').style.display = 'none'; }
+window.addEventListener('message', (e) => { if (e.data === 'tn-refresh') load(true); });
+load(true);
+setInterval(() => load(false), 2000);
+</script>
+</body>
+</html>

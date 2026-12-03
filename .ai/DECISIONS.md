@@ -11,8 +11,31 @@
 - D-008 Distribute as template copy link + GitHub repo (MIT)
 - D-009 Repeat modes: Smart default, presets, typed custom
 - D-010 Plain JS, pure modules unit-tested in Node
+- D-011 Product name TaskNudge, MIT, English only
+- D-012 Recurring tasks become one row per occurrence
+- D-013 Telegram buttons ship in v1; owner alerts optional
+- D-014 Tick checks Telegram every 1 minute by default
+- D-015 Timer fast path: idle ticks only poll Telegram; full sheet run when due or every 15 min
+- D-016 Owner overdue alerts: only for sent tasks, grouped per run; day-off repeat rows are "Skipped"
+- D-017 Ship install/ paste bundle (3 files) + browser simulator; template via /copy link
 
-All entries below were proposed by the planner on 2026-12-04; the user has not yet confirmed them (see docs/PLAN.md §11).
+D-001…D-010 were proposed on 2026-12-04 04:25; the user accepted the plan on 2026-12-04 04:35 ("Create it", Smart default, buttons in, MIT, English only).
+
+## D-011 Product name TaskNudge, MIT, English only — active
+2026-12-04 · claude-desktop/opus-5.5 · depends on: D-008 · task: T-002
+Decision: Name "TaskNudge" (tagline: Telegram task reminders from a Google Sheet). MIT license. All texts English; message wording lives in Messages.js, no template system. Why: user asked for a name that says what it does, MIT, English only, no other templates.
+
+## D-012 Recurring tasks become one row per occurrence — active
+2026-12-04 · claude-desktop/opus-5.5 · depends on: D-006, D-009 · task: T-002
+Decision: A "Repeat task" column (e.g. "Daily for 1 month", "Weekly, 10 times", "Monthly until 2027-06-30"). Ticking 🔔 (or menu "Create repeat rows") inserts one row per occurrence under the original, IDs T-014.2, T-014.3 …, each with its own due date; max 366. Each occurrence stays quiet until the previous one's due date has passed, then reminds by its own schedule; overdue reminders of an occurrence stop when the next one is due. "Remind how often" (nagging frequency) stays a separate column. Why: user wants e.g. 60 rows with proper due dates; separate rows let each be marked Done. Rejected: a rolling "next occurrence on Done" model (user explicitly asked for all rows up front).
+
+## D-013 Telegram buttons ship in v1; owner alerts optional — active
+2026-12-04 · claude-desktop/opus-5.5 · depends on: D-003 · task: T-002
+Decision: Every task message has ✅ Done · ⏳ On it · 💤 Tomorrow; taps update the sheet. Owner alerts (task marked Done in Telegram, task overdue) go to the person named in Settings → "Done & overdue alerts to"; empty = off (default). Done/overdue are always visible in the sheet (colours, Status, Activity tab). Why: user's answers.
+
+## D-014 Tick checks Telegram every 1 minute by default — active
+2026-12-04 · claude-desktop/opus-5.5 · depends on: D-003 · task: T-002
+Decision: Default trigger every 1 minute (Settings: 1/5/10/15). Why: button taps should show in the sheet within a minute; estimated ~25–40 min/day of the 90 min consumer trigger quota. Supersedes the 5-minute default in docs/PLAN.md §2.
 
 ## D-001 Apps Script bound to a template sheet, no server — active
 2026-12-04 · claude-desktop/opus-5.5 · depends on: - · task: T-002
@@ -53,3 +76,16 @@ Decision: Dropdown Smart (3d, 1d before, due day, daily overdue) · Once · Dail
 ## D-010 Plain JS, pure modules unit-tested in Node — active
 2026-12-04 · claude-desktop/opus-5.5 · depends on: D-001 · task: T-002
 Decision: No TypeScript/build. Scheduler and Messages have no Apps Script globals and are tested with Node. Why: anyone can read or paste the code in the Apps Script editor; logic still gets tests.
+
+## D-015 Timer fast path — active
+2026-12-04 · claude-desktop/opus-5.5 · depends on: D-014, D-003 · task: T-002
+Decision: Each full run saves TN_WAKE = earliest moment anything can be due (next reminder, overdue alert, retry), capped at now + 15 min. Until then tick() only calls getUpdates; if Telegram has news it runs the full engine with that reply (no second fetch). Settings writes, failed edit locks and "Check now" clear TN_WAKE. Why: a 1-minute timer reading the sheet every run could approach the 90 min/day free-account trigger quota on big sheets; the e2e test shows ~1 full run per 15 idle minutes while reminders still go out on the minute. Rejected: 5-minute default (slower button feedback).
+
+## D-016 Owner overdue alerts grouped, only for sent tasks — active
+2026-12-04 · claude-desktop/opus-5.5 · depends on: D-013, D-012 · task: T-003
+Decision: Overdue alerts are queued per run and sent as one list when there are several; tasks never sent (st.n = 0, e.g. a repeat row due on a day off) never alert. Repeat rows whose whole turn falls on days off show "Skipped: due on a day off". Why: found in the simulator: a daily series on a Mon–Fri team alerted the owner about weekend rows nobody was told about, as separate messages.
+
+## D-017 Distribution: paste bundle, template link, simulator — active
+2026-12-04 · claude-desktop/opus-5.5 · depends on: D-008, D-010 · task: T-004
+Decision: `npm run build` concatenates src/ into install/TaskNudge.gs (+ Sidebar.html, appsscript.json), committed, with a test that fails when stale. Template = paste-installed sheet with layout built but no bot, shared as a /copy link. `npm run demo` serves a localhost simulator (fake sheet + fake Telegram running the real code). Why: non-developers can install by pasting 3 files; no clasp needed; anyone can try the flow without accounts.
+

@@ -11,3 +11,6 @@ build/
 Thumbs.db
 # clasp credentials (never commit)
 .clasprc.json
+
+# clasp project link (personal: copy .clasp.json.example)
+.clasp.json

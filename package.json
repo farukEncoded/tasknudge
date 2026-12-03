@@ -1,0 +1,14 @@
+{
+  "name": "tasknudge",
+  "version": "1.0.0",
+  "description": "Telegram task reminders from a Google Sheet. Runs on Google Apps Script, no server.",
+  "license": "MIT",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "build": "node tools/build.js",
+    "demo": "node tools/demo-server.js",
+    "push": "clasp push"
+  }
+}

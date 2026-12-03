@@ -1,28 +1,30 @@
-# State — Sheet Task Reminder (working name)
-Updated: 2026-12-04 04:25 by claude-desktop/opus-5.5
+# State — TaskNudge
+Updated: 2026-12-04 05:30 by claude-desktop/opus-5.5
 Active: none
 
 ## Goal
-Open-source Google Sheet template: tasks (ID, task, assignee, due, status, notes) + a 🔔 checkbox that starts
-Telegram reminders to the assignee on a standard or custom interval. Simple, lightweight, no server.
+Open-source Google Sheet (Apps Script, no server) that sends Telegram task reminders to assignees:
+🔔 checkbox per row, Smart/custom schedules, repeat tasks as rows, ✅/⏳/💤 buttons, optional owner alerts. MIT, English.
 
 ## Status
-- done: plan written (docs/PLAN.md), decisions D-001…D-010 proposed, tasks T-001…T-004 written
-- not started: any code, the template sheet, the test bot
+- done: TaskNudge 1.0.0 code in src/ (T-002, T-003), install/ paste bundle, browser simulator
+- done: docs (README, SETUP, INSTALL, FAQ, TESTING, CONTRIBUTING, CHANGELOG, LICENSE)
+- done: 36/36 tests (Node fakes of Google + Telegram); simulator click-through in the browser
+- not done: any test in a real Google Sheet with a real bot (T-001 → docs/TESTING.md)
+- not done: template sheet + /copy link, GitHub repo/release, screenshots (T-004; need the user's accounts)
 
 ## Next
-1. User answers the open questions in docs/PLAN.md §11 (default Repeat mode, buttons in MVP?, owner notices, name, language)
-2. T-001 spike: verify mobile onEdit, getUpdates polling, invite deep links, tick runtime, what a sheet copy carries over
-3. T-002 MVP v0.1
-4. T-003 Telegram buttons + owner notices (v0.2)
-5. T-004 docs, template copy link, GitHub release (v1.0)
+1. User: run docs/TESTING.md in a real sheet with a test bot (paste install/ files, ~30 min + 24 h check)
+2. Fix whatever the real run finds; record results in T-001 Test report and CHANGELOG
+3. Create the template sheet (docs/INSTALL.md B), put its /copy link in README step 1, set TN.HELP_URL
+4. Create GitHub repo, push, tag v1.0.0, attach install/; add screenshots/GIF to README
+5. Later ideas: daily digest to owner (T-003 open item), more languages, Marketplace add-on (removes "unverified")
 
 ## Blockers / open questions
-- D-001…D-010 are planner proposals; user has not confirmed them yet
-- Does installable onEdit fire from the Sheets mobile apps? (community reports say yes, no official doc; T-001)
-- Product name and license (MIT proposed)
+- Real-world unknowns: installable onEdit from the Sheets phone apps (fallback: 15-min full run),
+  real tick duration and daily trigger minutes on a free account, exact consent-screen wording
 
 ## Key paths & commands
-- docs/PLAN.md: product + architecture spec
-- .ai/tasks/T-001…T-004: phase tasks with acceptance criteria
-- Commands TBD in T-002 (clasp push, npm test)
+- src/ (code) · install/ (generated, commit) · test/ · tools/ · docs/
+- `npm test` (Node 22+) · `npm run demo` (127.0.0.1:5178, launch config "tasknudge-demo") · `npm run build`
+- Simulator demo token is a fake test value in test/harness.js; real tokens never go in files

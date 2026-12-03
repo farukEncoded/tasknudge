@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_blank">
+<meta charset="utf-8">
+<style>
+  :root {
+    --blue: #1a73e8; --blue-dark: #1765cc; --blue-soft: #e8f0fe; --text: #202124; --muted: #5f6368;
+    --line: #dadce0; --soft: #f8f9fa; --green: #137333; --green-soft: #e6f4ea; --amber: #b06000;
+    --amber-soft: #fef7e0; --red: #c5221f; --red-soft: #fce8e6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px 12px 24px; font: 13px/1.45 Roboto, Arial, sans-serif; color: var(--text); background: #fff; }
+  h1 { font-size: 16px; margin: 0; display: flex; align-items: center; gap: 6px; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .ver { color: var(--muted); font-size: 11px; font-weight: normal; }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+  .pill.ok { background: var(--green-soft); color: var(--green); }
+  .pill.wait { background: var(--amber-soft); color: var(--amber); }
+  .pill.off { background: #f1f3f4; color: var(--muted); }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  .card.dim { opacity: .55; pointer-events: none; }
+  .card h2 { font-size: 13px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  .num { width: 20px; height: 20px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 11px;
+         display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .num.done { background: var(--green); }
+  .grow { flex: 1; }
+  ol { margin: 0 0 8px; padding-left: 18px; }
+  li { margin-bottom: 3px; }
+  p { margin: 0 0 8px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  a { color: var(--blue); }
+  input[type=text], input[type=password], select {
+    width: 100%; padding: 7px 8px; border: 1px solid var(--line); border-radius: 4px; font: inherit; background: #fff;
+  }
+  input:focus, select:focus { outline: 2px solid var(--blue-soft); border-color: var(--blue); }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 6px 0 3px; }
+  .row { display: flex; gap: 6px; align-items: center; }
+  .row > * { min-width: 0; }
+  .row > input, .row > select { flex: 1 1 0; width: auto; }
+  .row > button { flex: none; }
+  button { font: inherit; font-weight: 500; border-radius: 4px; padding: 7px 12px; cursor: pointer; border: 1px solid var(--line);
+           background: #fff; color: var(--blue); white-space: nowrap; }
+  button:hover { background: var(--soft); }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button.primary:hover { background: var(--blue-dark); }
+  button.small { padding: 3px 8px; font-size: 12px; }
+  button.link { border: 0; background: none; padding: 0; color: var(--blue); font-weight: normal; }
+  button:disabled { opacity: .6; cursor: default; }
+  .msg { border-radius: 4px; padding: 7px 9px; margin: 8px 0 0; font-size: 12px; }
+  .msg.ok { background: var(--green-soft); color: var(--green); }
+  .msg.err { background: var(--red-soft); color: var(--red); }
+  .msg.warn { background: var(--amber-soft); color: var(--amber); }
+  .person { border-top: 1px solid #f1f3f4; padding: 7px 0; }
+  .person:first-child { border-top: 0; }
+  .person .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+  .dot.ok { background: #1e8e3e; } .dot.wait { background: #f9ab00; } .dot.bad { background: var(--red); }
+  .link-box { font-size: 11px; color: var(--muted); background: var(--soft); border: 1px solid #f1f3f4; border-radius: 4px;
+              padding: 3px 6px; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: all; }
+  .connected { display: flex; align-items: center; gap: 8px; background: var(--green-soft); color: var(--green);
+               border-radius: 6px; padding: 8px 10px; font-weight: 500; }
+  .foot { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .foot .row { justify-content: space-between; margin-bottom: 6px; }
+  details { margin-top: 10px; font-size: 12px; }
+  summary { cursor: pointer; color: var(--blue); }
+  details ul { padding-left: 16px; margin: 6px 0; }
+  .hidden { display: none; }
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent;
+          border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="app"><p class="muted"><span class="spin"></span> Loading…</p></div>
+
+<script>
+  var S = null;           // last status from the server
+  var showTokenForm = false;
+  var notes = {};         // per-section messages: { bot: {kind, text}, ... }
+
+  function call(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (resolve, reject) {
+      var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(function (e) {
+        reject(e && e.message ? e : new Error(String(e)));
+      });
+      r[fn].apply(r, args);
+    });
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function note(section) {
+    var n = notes[section];
+    return n ? '<div class="msg ' + n.kind + '">' + esc(n.text) + '</div>' : '';
+  }
+
+  function setNote(section, kind, text) {
+    notes[section] = text ? { kind: kind, text: text } : null;
+  }
+
+  function options(list, current) {
+    var seen = false;
+    var html = list.map(function (v) {
+      var sel = String(v) === String(current);
+      if (sel) seen = true;
+      return '<option' + (sel ? ' selected' : '') + '>' + esc(v) + '</option>';
+    }).join('');
+    if (current && !seen) html = '<option selected>' + esc(current) + '</option>' + html;
+    return html;
+  }
+
+  function render() {
+    var s = S;
+    var connectedCount = s.people.filter(function (p) { return p.connected; }).length;
+    var pill = !s.connected ? '<span class="pill off">Not connected</span>'
+      : s.settings.paused ? '<span class="pill wait">Paused</span>'
+      : s.running ? '<span class="pill ok">Running</span>'
+      : '<span class="pill wait">Needs setup</span>';
+    var h = '';
+    h += '<div class="top"><h1>🔔 TaskNudge <span class="ver">v' + esc(s.version) + '</span></h1>' + pill + '</div>';
+
+    if (s.copy) {
+      h += '<div class="msg warn" style="margin:0 0 10px">This sheet is a copy. It needs its own Telegram bot: create a new one in step 1.</div>';
+    }
+    (s.settings.problems || []).forEach(function (p) {
+      h += '<div class="msg warn" style="margin:0 0 10px">Settings: ' + esc(p) + '</div>';
+    });
+
+    // Step 1: bot
+    h += '<div class="card"><h2><span class="num' + (s.connected ? ' done' : '') + '">' + (s.connected ? '✓' : '1') + '</span>Connect your Telegram bot</h2>';
+    if (s.connected && !showTokenForm) {
+      h += '<div class="connected">✅ <span class="grow">@' + esc(s.bot) + '</span></div>';
+      h += '<p class="muted" style="margin-top:6px">Everyone gets messages from this bot. <button class="link" data-act="change">Use another bot</button></p>';
+    } else {
+      h += '<ol>' +
+        '<li>In Telegram, open <a href="https://t.me/BotFather">@BotFather</a>.</li>' +
+        '<li>Send <b>/newbot</b>. Pick a name (e.g. "Team Tasks") and a username that ends in <b>bot</b>.</li>' +
+        '<li>BotFather replies with a token. Copy it and paste it here.</li></ol>' +
+        '<div class="row"><input id="token" type="password" placeholder="123456789:AAH…" autocomplete="off" spellcheck="false">' +
+        '<button class="primary" data-act="connect">Connect</button></div>' +
+        '<p class="muted" style="margin-top:6px">Use a new bot just for this sheet. Anyone who can edit this sheet can see the token.</p>';
+      if (s.connected) h += '<p><button class="link" data-act="cancel-change">Cancel</button></p>';
+    }
+    h += note('bot') + '</div>';
+
+    // Step 2: people
+    var dim = s.connected ? '' : ' dim';
+    h += '<div class="card' + dim + '"><h2><span class="num' + (connectedCount && connectedCount === s.people.length ? ' done' : '') + '">2</span>' +
+      '<span class="grow">Add your people</span><span class="muted">' + connectedCount + ' of ' + s.people.length + ' connected</span></h2>';
+    h += '<p>Write each name on the <b>People</b> tab (add yourself too). Send each person their link; they tap it and press <b>Start</b>.</p>';
+    if (s.people.length) {
+      h += '<div>';
+      s.people.forEach(function (p, i) {
+        var bad = p.status.indexOf('⚠') === 0;
+        h += '<div class="person"><div class="row"><span class="dot ' + (p.connected ? 'ok' : bad ? 'bad' : 'wait') + '"></span>' +
+          '<span class="name grow">' + esc(p.name) + '</span>' +
+          (p.connected ? '<span class="muted">Connected</span>'
+            : p.link ? '<button class="small" data-act="copy" data-i="' + i + '">Copy link</button>' : '<span class="muted">No link yet</span>') +
+          '</div>';
+        if (!p.connected && p.link) h += '<div class="link-box" title="' + esc(p.link) + '">' + esc(p.link) + '</div>';
+        if (bad) h += '<div class="muted" style="color:var(--red)">' + esc(p.status.replace(/^⚠️?\s*/, '')) + '</div>';
+        h += '</div>';
+      });
+      h += '</div>';
+    } else {
+      h += '<p class="muted">Nobody yet.</p>';
+    }
+    h += '<div class="row" style="margin-top:6px"><button data-act="tab" data-tab="People">Open People tab</button>' +
+      '<button data-act="refresh">↻ Refresh</button></div>' + note('people') + '</div>';
+
+    // Step 3: schedule
+    var connectedPeople = s.people.filter(function (p) { return p.connected; });
+    h += '<div class="card' + dim + '"><h2><span class="num">3</span>When reminders go out</h2>' +
+      '<div class="row"><div class="grow"><label for="sendAt">Send at</label><select id="sendAt">' + options(s.options.times, s.settings.sendAt) + '</select></div>' +
+      '<div class="grow"><label for="workDays">Work days</label><select id="workDays">' + options(s.options.workDays, s.settings.workDays) + '</select></div></div>' +
+      '<label for="alertsTo">Done &amp; overdue alerts to (optional)</label><select id="alertsTo">' +
+      '<option value="">No alerts</option>' +
+      s.people.map(function (p) {
+        return '<option value="' + esc(p.name) + '"' + (p.name === s.settings.alertsTo ? ' selected' : '') + '>' + esc(p.name) + (p.connected ? '' : ' (not connected)') + '</option>';
+      }).join('') + '</select>' +
+      '<div class="row" style="margin-top:8px"><button class="primary" data-act="save">Save</button>' +
+      '<span class="muted">Time zone: ' + esc(s.settings.timeZone) + '</span></div>' + note('basics') + '</div>';
+
+    // Step 4: try it
+    h += '<div class="card' + dim + '"><h2><span class="num">4</span>Try it</h2>';
+    if (connectedPeople.length) {
+      h += '<div class="row"><select id="testTo">' + connectedPeople.map(function (p) { return '<option>' + esc(p.name) + '</option>'; }).join('') +
+        '</select><button data-act="test">Send test</button></div>';
+    } else {
+      h += '<p class="muted">Once someone is connected you can send them a test message here.</p>';
+    }
+    h += '<p style="margin-top:8px">Then on the <b>Tasks</b> tab: write a task, pick the person and a due date, and tick <b>🔔 Remind</b>.</p>' +
+      '<button data-act="tab" data-tab="Tasks">Open Tasks tab</button>' + note('test') + '</div>';
+
+    // Footer
+    h += '<div class="foot">';
+    if (s.connected) {
+      h += '<div class="row"><span>' + (s.running ? 'Checks Telegram every ' + s.settings.every + ' min' : 'Timer not running: click Check now') + '</span>' +
+        '<button class="small" data-act="pause">' + (s.settings.paused ? '▶ Resume' : '⏸ Pause all') + '</button></div>';
+      h += '<div class="row"><span>' + (s.lastTick ? 'Last check ' + esc(s.lastTick) : 'No check yet') +
+        ' · ' + s.activeTasks + ' active task' + (s.activeTasks === 1 ? '' : 's') + '</span>' +
+        '<button class="small" data-act="check">Check now</button></div>';
+      if (s.lastError) h += '<div class="msg err">' + esc(s.lastError) + '</div>';
+      h += note('foot');
+    }
+    h += '<details><summary>How it works</summary><ul>' +
+      '<li><b>🔔 Remind</b> sends the task now, then reminders until Status is Done.</li>' +
+      '<li><b>Remind how often</b>: Smart = 3 days before, 1 day before, on the due day, then daily while overdue. Or Daily, Weekly, Every 4 hours, "every 3 days" …</li>' +
+      '<li><b>Repeat task</b>: e.g. "Daily for 1 month" makes one row per day, each with its own due date.</li>' +
+      '<li>People tap <b>✅ Done</b>, <b>⏳ On it</b> or <b>💤 Tomorrow</b> in Telegram; the sheet updates within a minute.</li>' +
+      '<li>See everything that happened on the <b>Activity</b> tab.</li></ul>';
+    if (s.connected) h += '<p><button class="link" data-act="disconnect">Disconnect the bot and stop all reminders</button></p>';
+    if (s.helpUrl) h += '<p><a href="' + esc(s.helpUrl) + '">Full guide</a></p>';
+    h += '</details></div>';
+
+    document.getElementById('app').innerHTML = h;
+  }
+
+  function busy(btn, on) {
+    if (!btn) return;
+    if (on) { btn.dataset.label = btn.innerHTML; btn.innerHTML = '<span class="spin"></span>'; btn.disabled = true; }
+    else { btn.innerHTML = btn.dataset.label || btn.innerHTML; btn.disabled = false; }
+  }
+
+  function copyText(text, btn) {
+    function done() { if (btn) { btn.textContent = 'Copied ✓'; setTimeout(function () { btn.textContent = 'Copy link'; }, 1500); } }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { prompt('Copy this link:', text); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  function load() {
+    lastLoad = Date.now();
+    return call('tnGetStatus').then(function (s) { S = s; render(); }, function (e) {
+      document.getElementById('app').innerHTML = '<div class="msg err">Could not load: ' + esc(e.message) + '</div>';
+    });
+  }
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-act]');
+    if (!btn) return;
+    var act = btn.dataset.act;
+    var after = function (section, kind, text) {
+      return function (res) {
+        if (res && typeof res === 'object' && res.version) S = res;
+        setNote(section, kind, typeof text === 'function' ? text(res) : text);
+        render();
+      };
+    };
+    var fail = function (section) {
+      return function (e) { busy(btn, false); setNote(section, 'err', e.message); render(); };
+    };
+    if (act === 'connect') {
+      var token = document.getElementById('token').value.trim();
+      if (!token) { setNote('bot', 'err', 'Paste the token from BotFather first.'); render(); return; }
+      busy(btn, true);
+      call('tnConnectBot', token).then(function (res) { showTokenForm = false; after('bot', 'ok', 'Connected! Now add your people.')(res); }, fail('bot'));
+    } else if (act === 'change') { showTokenForm = true; setNote('bot'); render(); }
+    else if (act === 'cancel-change') { showTokenForm = false; render(); }
+    else if (act === 'disconnect') {
+      if (!confirm('Disconnect the bot? All reminders stop until you connect a bot again.')) return;
+      call('tnDisconnectBot').then(after('bot', 'ok', 'Disconnected. Reminders are off.'), fail('bot'));
+    } else if (act === 'copy') {
+      copyText(S.people[+btn.dataset.i].link, btn);
+    } else if (act === 'tab') {
+      call('tnOpenTab', btn.dataset.tab);
+    } else if (act === 'refresh') {
+      busy(btn, true);
+      load().then(function () { setNote('people'); });
+    } else if (act === 'save') {
+      busy(btn, true);
+      call('tnSaveBasics', {
+        sendAt: document.getElementById('sendAt').value,
+        workDays: document.getElementById('workDays').value,
+        alertsTo: document.getElementById('alertsTo').value,
+      }).then(after('basics', 'ok', 'Saved.'), fail('basics'));
+    } else if (act === 'test') {
+      busy(btn, true);
+      call('tnSendTest', document.getElementById('testTo').value).then(function (msg) {
+        busy(btn, false); setNote('test', 'ok', msg + ' Check Telegram.'); render();
+      }, fail('test'));
+    } else if (act === 'pause') {
+      busy(btn, true);
+      call('tnSetPaused', !S.settings.paused).then(after('foot', 'ok', function () {
+        return S.settings.paused ? 'All reminders paused.' : 'Reminders are back on.';
+      }), fail('foot'));
+    } else if (act === 'check') {
+      busy(btn, true);
+      call('tnCheckNow').then(after('foot', 'ok', 'Checked just now.'), fail('foot'));
+    }
+  });
+
+  // Keep the panel current while it is open, but never while the user is typing or has unsaved choices.
+  var lastLoad = Date.now();
+  function dirty() {
+    var t = document.getElementById('token');
+    if (t && t.value) return true;
+    if (!S) return false;
+    var pairs = [['sendAt', S.settings.sendAt], ['workDays', S.settings.workDays], ['alertsTo', S.settings.alertsTo || '']];
+    return pairs.some(function (p) { var e = document.getElementById(p[0]); return e && String(e.value) !== String(p[1]); });
+  }
+  function quietRefresh(minGapMs) {
+    if (document.hidden || Date.now() - lastLoad < minGapMs) return;
+    var a = document.activeElement;
+    if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return;
+    if (dirty() || document.querySelector('button:disabled')) return;
+    lastLoad = Date.now();
+    call('tnGetStatus').then(function (s) { if (!dirty()) { S = s; render(); } }, function () {});
+  }
+  setInterval(function () { quietRefresh(15000); }, 20000);
+  document.body.addEventListener('mouseenter', function () { quietRefresh(3000); });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && ev.target && ev.target.id === 'token') {
+      var b = document.querySelector('button[data-act="connect"]');
+      if (b) b.click();
+    }
+  });
+
+  load();
+</script>
+</body>
+</html>
