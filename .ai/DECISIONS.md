@@ -18,6 +18,7 @@
 - D-015 Timer fast path: idle ticks only poll Telegram; full sheet run when due or every 15 min
 - D-016 Owner overdue alerts: only for sent tasks, grouped per run; day-off repeat rows are "Skipped"
 - D-017 Ship install/ paste bundle (3 files) + browser simulator; template via /copy link
+- D-018 Public repo github.com/farukEncoded/tasknudge, beta pre-release until field-tested
 
 D-001…D-010 were proposed on 2026-12-04 04:25; the user accepted the plan on 2026-12-04 04:35 ("Create it", Smart default, buttons in, MIT, English only).
 
@@ -88,4 +89,8 @@ Decision: Overdue alerts are queued per run and sent as one list when there are 
 ## D-017 Distribution: paste bundle, template link, simulator — active
 2026-12-04 · claude-desktop/opus-5.5 · depends on: D-008, D-010 · task: T-004
 Decision: `npm run build` concatenates src/ into install/TaskNudge.gs (+ Sidebar.html, appsscript.json), committed, with a test that fails when stale. Template = paste-installed sheet with layout built but no bot, shared as a /copy link. `npm run demo` serves a localhost simulator (fake sheet + fake Telegram running the real code). Why: non-developers can install by pasting 3 files; no clasp needed; anyone can try the flow without accounts.
+
+## D-018 Public GitHub repo, beta until field-tested — active
+2026-12-04 · claude-desktop/opus-5.5 · depends on: D-008, D-017 · task: T-004
+Decision: Publish at github.com/farukEncoded/tasknudge (public, MIT) with CI (npm test on Node 22), issue templates (bug, field test report, idea) and SECURITY.md. First release v1.0.0-beta.1 marked pre-release with install/ files as assets; README says beta. Commits use the owner's GitHub noreply email (the 2 unpublished commits were rewritten for this, user-approved). Why: user asked to publish open source; nothing has run in a real Google Sheet yet, so "stable 1.0.0" would overpromise. Next: v1.0.0 after docs/TESTING.md passes.
 

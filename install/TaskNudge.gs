@@ -1,5 +1,5 @@
 /**
- * TaskNudge 1.0.0: Telegram task reminders from a Google Sheet.
+ * TaskNudge 1.0.0-beta.1: Telegram task reminders from a Google Sheet.
  * MIT License.
  *
  * HOW TO INSTALL: in your Google Sheet open Extensions → Apps Script, replace everything
@@ -21,9 +21,9 @@
 
 const TN = {
   NAME: 'TaskNudge',
-  VERSION: '1.0.0',
+  VERSION: '1.0.0-beta.1',
   // Set this to your project page after you publish it (shown in the sidebar and Settings tab).
-  HELP_URL: '',
+  HELP_URL: 'https://github.com/farukEncoded/tasknudge/blob/main/docs/SETUP.md',
   MENU: '🔔 TaskNudge',
   TAB: { TASKS: 'Tasks', PEOPLE: 'People', SETTINGS: 'Settings', ACTIVITY: 'Activity' },
   STATUS: ['Not started', 'In progress', 'Blocked', 'Done'],

@@ -1,11 +1,19 @@
 # 🔔 TaskNudge
 
+[![Tests](https://github.com/farukEncoded/tasknudge/actions/workflows/test.yml/badge.svg)](https://github.com/farukEncoded/tasknudge/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/farukEncoded/tasknudge?include_prereleases)](https://github.com/farukEncoded/tasknudge/releases)
+
 **Telegram task reminders from a Google Sheet.** Write a task, pick who it is for and when it is due, tick 🔔.
 That person gets the task on Telegram right away, then gentle reminders until it is done. They tap **✅ Done**
 in Telegram and the sheet updates itself.
 
 No server, no app to install, no subscription. It runs inside your own Google Sheet with your own Telegram bot,
 for free.
+
+> **Status: beta (1.0.0-beta.1).** Every feature is covered by automated tests that run the real code against
+> a simulated Google Sheet and Telegram, but it is still being field-tested in real sheets. Please try it on a
+> test sheet first, and [report what you find](https://github.com/farukEncoded/tasknudge/issues/new/choose).
 
 | In the sheet | In Telegram |
 |---|---|
@@ -33,8 +41,10 @@ for free.
 
 You need a Google account and Telegram. Setup takes about 5 minutes.
 
-1. **Get the sheet.** Open the template link you were given and click **Make a copy**.
-   No template link? Install it into any sheet yourself: [docs/INSTALL.md](docs/INSTALL.md).
+1. **Get the sheet.** Got a TaskNudge template link? Open it and click **Make a copy**.
+   Otherwise install it into any Google Sheet by pasting 3 files from the
+   [latest release](https://github.com/farukEncoded/tasknudge/releases) (10 minutes, no coding):
+   [docs/INSTALL.md](docs/INSTALL.md).
 2. **Open the menu 🔔 TaskNudge → Setup & status** (on a computer). Allow the permissions Google asks for.
 3. **Connect a Telegram bot.** Create one with @BotFather in two minutes and paste its token.
 4. **Add your people** on the People tab and send each one their personal invite link.
@@ -79,6 +89,13 @@ npm run demo      # simulator at http://127.0.0.1:5178
 npm run build     # regenerate install/ (paste-install files)
 ```
 
+## Help and feedback
+
+- Questions and problems: [docs/FAQ.md](docs/FAQ.md), then [open an issue](https://github.com/farukEncoded/tasknudge/issues/new/choose).
+- Tried it in a real sheet? A [field test report](https://github.com/farukEncoded/tasknudge/issues/new?template=field-test-report.md)
+  helps everyone. **Never post your bot token.**
+- Security issues: see [SECURITY.md](SECURITY.md).
+
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md).

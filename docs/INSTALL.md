@@ -10,9 +10,9 @@ There are three ways to get TaskNudge:
 
 Updating an existing sheet: [C. Update to a new version](#c-update-to-a-new-version).
 
-The three files you paste are in the [`install/`](../install) folder of this project:
-`TaskNudge.gs`, `Sidebar.html` and `appsscript.json`. On GitHub, open a file and click **Copy raw file**
-(or **Raw**, then select all and copy).
+The three files you paste are `TaskNudge.gs`, `Sidebar.html` and `appsscript.json`. Download them from the
+[latest release](https://github.com/farukEncoded/tasknudge/releases) (under *Assets*), or open them in the
+[`install/`](../install) folder on GitHub and click **Copy raw file**.
 
 ---
 
@@ -62,7 +62,7 @@ and each copy is fully theirs (their own bot, people and tasks). You never see t
 7. Share that link, together with [SETUP.md](SETUP.md). Test it once yourself with a second Google account.
 
 **If you publish this project on GitHub:** put the `/copy` link at the top of `README.md` (*Get started*,
-step 1), and attach `install/` to a release so people can download the three files.
+step 1), and attach the three `install/` files to each release.
 
 What copies get: the code, the tabs and the examples. What they don't get: your bot, your timer, your
 people's connections. A copy of a sheet that *was* connected notices it is a copy, forgets the bot and asks

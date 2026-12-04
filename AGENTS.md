@@ -4,7 +4,7 @@ Open-source, reusable Google Sheet that sends Telegram reminders to whoever a ta
 Anyone copies the template sheet, connects their own Telegram bot in a 3-step wizard, and it works.
 No server, no hosting, no paid services.
 
-> The parent folder's `../AGENTS.md` (MemoryArt / Lovable rules) is a different project and does NOT apply here.
+> Any AGENTS.md or CLAUDE.md in a parent folder belongs to a different project and does NOT apply here.
 
 ## Stack
 - Google Apps Script (V8), bound to a template Google Sheet. Plain JavaScript, no build step.

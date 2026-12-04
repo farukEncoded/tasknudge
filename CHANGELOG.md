@@ -1,8 +1,9 @@
 # Changelog
 
-## 1.0.0 — 2026-12-04
+## 1.0.0-beta.1 — 2026-12-04
 
-First release.
+First public release, for field testing. All automated tests pass; the checklist in
+[docs/TESTING.md](docs/TESTING.md) has not yet been run in a real Google Sheet.
 
 - Tasks tab with ID, Task, Assigned to, Due, Status, Notes, Repeat task, 🔔 Remind, Remind how often,
   Next reminder and Last sent. Columns found by header, rows by Task ID.

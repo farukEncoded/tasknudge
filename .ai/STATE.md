@@ -1,5 +1,5 @@
 # State — TaskNudge
-Updated: 2026-12-04 05:30 by claude-desktop/opus-5.5
+Updated: 2026-12-04 by claude-desktop/opus-5.5
 Active: none
 
 ## Goal
@@ -7,24 +7,24 @@ Open-source Google Sheet (Apps Script, no server) that sends Telegram task remin
 🔔 checkbox per row, Smart/custom schedules, repeat tasks as rows, ✅/⏳/💤 buttons, optional owner alerts. MIT, English.
 
 ## Status
-- done: TaskNudge 1.0.0 code in src/ (T-002, T-003), install/ paste bundle, browser simulator
-- done: docs (README, SETUP, INSTALL, FAQ, TESTING, CONTRIBUTING, CHANGELOG, LICENSE)
+- done: TaskNudge 1.0.0-beta.1 code in src/ (T-002, T-003), install/ paste bundle, browser simulator, docs
 - done: 36/36 tests (Node fakes of Google + Telegram); simulator click-through in the browser
-- not done: any test in a real Google Sheet with a real bot (T-001 → docs/TESTING.md)
-- not done: template sheet + /copy link, GitHub repo/release, screenshots (T-004; need the user's accounts)
+- done: public repo github.com/farukEncoded/tasknudge, CI, issue templates, pre-release v1.0.0-beta.1 (D-018)
+- in progress: user's real-sheet test (docs/TESTING.md), guided phase by phase; phase 1 = paste install
+- not done: template sheet + /copy link in README (needs user's Google account), screenshots
 
 ## Next
-1. User: run docs/TESTING.md in a real sheet with a test bot (paste install/ files, ~30 min + 24 h check)
-2. Fix whatever the real run finds; record results in T-001 Test report and CHANGELOG
-3. Create the template sheet (docs/INSTALL.md B), put its /copy link in README step 1, set TN.HELP_URL
-4. Create GitHub repo, push, tag v1.0.0, attach install/; add screenshots/GIF to README
-5. Later ideas: daily digest to owner (T-003 open item), more languages, Marketplace add-on (removes "unverified")
+1. User finishes real-sheet test phases 1–3 (install → bot + people → tasks, buttons, phone); fix findings
+2. Record results in T-001 Test report and CHANGELOG; check SETUP.md permission wording against real screen
+3. Create the template sheet (docs/INSTALL.md B), put its /copy link in README step 1
+4. Release v1.0.0 (drop beta note in README, bump TN.VERSION + package.json, npm run build, tag)
+5. Later ideas: daily digest to owner (T-003 open item), more languages, Marketplace add-on
 
 ## Blockers / open questions
 - Real-world unknowns: installable onEdit from the Sheets phone apps (fallback: 15-min full run),
   real tick duration and daily trigger minutes on a free account, exact consent-screen wording
 
 ## Key paths & commands
-- src/ (code) · install/ (generated, commit) · test/ · tools/ · docs/
-- `npm test` (Node 22+) · `npm run demo` (127.0.0.1:5178, launch config "tasknudge-demo") · `npm run build`
-- Simulator demo token is a fake test value in test/harness.js; real tokens never go in files
+- src/ (code) · install/ (generated, commit) · test/ · tools/ · docs/ · .github/ (CI, issue templates)
+- `npm test` (Node 22+) · `npm run demo` (127.0.0.1:5178) · `npm run build` · `git push` to origin main
+- Repo git email is the GitHub noreply address (repo-local config); never commit with a personal email

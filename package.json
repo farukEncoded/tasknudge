@@ -1,8 +1,14 @@
 {
   "name": "tasknudge",
-  "version": "1.0.0",
+  "version": "1.0.0-beta.1",
   "description": "Telegram task reminders from a Google Sheet. Runs on Google Apps Script, no server.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/farukEncoded/tasknudge.git"
+  },
+  "homepage": "https://github.com/farukEncoded/tasknudge#readme",
+  "bugs": "https://github.com/farukEncoded/tasknudge/issues",
   "private": true,
   "type": "commonjs",
   "scripts": {
