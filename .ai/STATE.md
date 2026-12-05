@@ -1,5 +1,5 @@
 # State — TaskNudge
-Updated: 2026-12-04 by claude-desktop/opus-5.5
+Updated: 2026-12-05 by claude-desktop/opus-5.5
 Active: none
 
 ## Goal
@@ -10,7 +10,7 @@ Open-source Google Sheet (Apps Script, no server) that sends Telegram task remin
 - done: TaskNudge 1.0.0-beta.1 code in src/ (T-002, T-003), install/ paste bundle, browser simulator, docs
 - done: 36/36 tests (Node fakes of Google + Telegram); simulator click-through in the browser
 - done: public repo github.com/farukEncoded/tasknudge, CI, issue templates, pre-release v1.0.0-beta.1 (D-018)
-- in progress: user's real-sheet test (docs/TESTING.md), guided phase by phase; phase 1 = paste install
+- in progress: user's real-sheet test (docs/TESTING.md): phase 1 (install) passed 2026-12-05; phases 2–3 next
 - not done: template sheet + /copy link in README (needs user's Google account), screenshots
 
 ## Next

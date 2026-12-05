@@ -27,6 +27,7 @@ function buildLayout_(ss) {
   styleActivity_(activity);
   if (freshTasks) addExamples_(ss, tasks);
   if (!hadTasks) removeEmptyDefaultSheets_(ss);
+  SpreadsheetApp.flush(); // without it the sheet can stay on the last new tab
   tasks.activate();
 }
 

@@ -1,4 +1,4 @@
-# Handoff — 2026-12-04 from claude-desktop/opus-5.5 (executor) → next: anyone (user first)
+# Handoff — 2026-12-05 from claude-desktop/opus-5.5 (executor) → next: anyone (user first)
 Task: T-004 (in progress), T-001 (open: real-world check)   Result: partial
 
 Did:
@@ -9,11 +9,12 @@ Did:
 - TN.VERSION 1.0.0-beta.1, TN.HELP_URL → docs/SETUP.md on GitHub; rebuilt install/.
 - Rewrote the 2 unpublished commits so the committer email is the GitHub noreply address (user-approved);
   repo-local git user.email is now that address.
-- Gave the user phase 1 of the real-sheet test (paste install + permissions); waiting for their report.
+- Real-sheet test phase 1 passed (T-001 Test report). Fixed panel header wrap + first-open tab (pushed to main;
+  not in the beta.1 release assets). Gave the user the prerequisites for phases 2 and 3.
 
 Next:
-- When the user reports phase 1: compare the consent-screen wording with docs/SETUP.md step 2, then guide
-  phase 2 (BotFather test bot, connect, invite 2 people) and phase 3 (tasks, buttons, phone app).
+- Guide phase 2 (BotFather test bot, connect, invite 2 people) and phase 3 (tasks, buttons, phone app);
+  record each in T-001. Consent-screen wording still unchecked against docs/SETUP.md step 2.
 - After the test passes: template sheet /copy link in README, then v1.0.0.
 
 Watch out:

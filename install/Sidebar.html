@@ -13,7 +13,8 @@
   body { margin: 0; padding: 12px 12px 24px; font: 13px/1.45 Roboto, Arial, sans-serif; color: var(--text); background: #fff; }
   h1 { font-size: 16px; margin: 0; display: flex; align-items: center; gap: 6px; }
   .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-  .ver { color: var(--muted); font-size: 11px; font-weight: normal; }
+  .ver { color: var(--muted); font-size: 11px; font-weight: normal; margin: 2px 0 0 26px; }
+  .top h1 { white-space: nowrap; }
   .pill { font-size: 11px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
   .pill.ok { background: var(--green-soft); color: var(--green); }
   .pill.wait { background: var(--amber-soft); color: var(--amber); }
@@ -123,7 +124,7 @@
       : s.running ? '<span class="pill ok">Running</span>'
       : '<span class="pill wait">Needs setup</span>';
     var h = '';
-    h += '<div class="top"><h1>🔔 TaskNudge <span class="ver">v' + esc(s.version) + '</span></h1>' + pill + '</div>';
+    h += '<div class="top"><div><h1>🔔 TaskNudge</h1><div class="ver">v' + esc(s.version) + '</div></div>' + pill + '</div>';
 
     if (s.copy) {
       h += '<div class="msg warn" style="margin:0 0 10px">This sheet is a copy. It needs its own Telegram bot: create a new one in step 1.</div>';
