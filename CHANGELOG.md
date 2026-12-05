@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Install needs only two files now (`TaskNudge.gs` and `Sidebar.html`). An `@OnlyCurrentDoc` line keeps
+  the permission to this one spreadsheet, so pasting `appsscript.json` is optional.
+- README is now a plain step-by-step install and setup guide with direct links to the files to copy.
+- Setup panel: the version no longer pushes the title onto two lines; after the first setup the sheet
+  opens on the Tasks tab.
+
 ## 1.0.0-beta.1 — 2026-12-04
 
 First public release, for field testing. All automated tests pass; the checklist in

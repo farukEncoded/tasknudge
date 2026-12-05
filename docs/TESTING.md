@@ -18,8 +18,11 @@ release, and whenever you change sending, triggers, the panel or permissions. It
 a day of waiting for the last two items. Use a test bot and a test sheet, never a production one.
 
 ### 1. Install and permissions
-- [ ] Paste-install into a new sheet ([INSTALL.md](INSTALL.md) A). The 🔔 TaskNudge menu appears after reload.
-- [ ] Setup & status: the consent screen lists exactly the four permissions in [SETUP.md](SETUP.md).
+- [ ] Paste-install into a new sheet with only the two files, no `appsscript.json` ([README](../README.md#install-10-minutes)).
+      The 🔔 TaskNudge menu appears after reload.
+- [ ] Setup & status: the consent screen lists exactly the four permissions in [SETUP.md](SETUP.md), and
+      "this spreadsheet" only (not all your spreadsheets). If it asks for more, `@OnlyCurrentDoc` did not work
+      (D-019): report it, and use the manifest from [INSTALL.md](INSTALL.md) A, *Optional: lock the permissions*.
 - [ ] Tasks, People, Settings and Activity tabs appear with two example rows; dropdowns, checkboxes and
       the date picker work; the `_state` column is hidden.
 

@@ -1,5 +1,6 @@
 /**
- * Builds install/ from src/: three files anyone can paste into the Apps Script editor.
+ * Builds install/ from src/: the files anyone can paste into the Apps Script editor
+ * (TaskNudge.gs and Sidebar.html; appsscript.json is optional, see D-019).
  *
  *   npm run build            writes install/TaskNudge.gs, install/Sidebar.html, install/appsscript.json
  *   node tools/build.js --check   fails if install/ is out of date (used by the tests)

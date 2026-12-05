@@ -1,6 +1,11 @@
+/** @OnlyCurrentDoc */
+
 /**
  * TaskNudge: Telegram task reminders from a Google Sheet.
  * MIT License. https://opensource.org/licenses/MIT
+ *
+ * @OnlyCurrentDoc above keeps the permission to "this spreadsheet only", so the
+ * install works without pasting appsscript.json (see D-019).
  *
  * All files of an Apps Script project share one global scope. Names that end
  * in "_" are private helpers. Names without it are menu items, triggers or

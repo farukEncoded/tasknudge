@@ -21,6 +21,8 @@ test('the one-file bundle loads and has every entry point', () => {
   ['onOpen', 'handleEdit', 'tick', 'tnMenuSetup', 'tnGetStatus', 'tnConnectBot', 'tnSaveBasics'].forEach((fn) => {
     assert.equal(typeof ctx[fn], 'function', fn);
   });
+  // Lets the 2-file paste install (no appsscript.json) keep "this spreadsheet only" (D-019).
+  assert.match(outputs()['TaskNudge.gs'], /\/\*\* @OnlyCurrentDoc \*\//);
   const manifest = JSON.parse(outputs()['appsscript.json']);
   assert.equal(manifest.runtimeVersion, 'V8');
   assert.equal(manifest.oauthScopes.length, 4);

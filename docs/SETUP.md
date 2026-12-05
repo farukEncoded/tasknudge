@@ -15,8 +15,8 @@ and Telegram on your phone or computer.
 Open the TaskNudge template link and click **Make a copy**. The copy is yours: your tasks, your bot,
 your people. Nothing is shared with whoever made the template.
 
-> No template link? You can install TaskNudge into any Google Sheet by pasting the code:
-> see [INSTALL.md](INSTALL.md).
+> No template link? Install TaskNudge into any Google Sheet by pasting two files (10 minutes, no coding):
+> follow [Install in the README](../README.md#install-10-minutes), then come back to step 2.
 
 ### Step 2: Open Setup and allow permissions
 
@@ -26,8 +26,8 @@ your people. Nothing is shared with whoever made the template.
 3. Google asks you to authorize the script. Click **Continue** and choose your Google account.
 4. You will probably see **"Google hasn't verified this app"**. This is normal for scripts that live
    inside your own sheet. Click **Advanced**, then **Go to TaskNudge (unsafe)**.
-5. Review the permissions and click **Allow**. TaskNudge asks for only four (Google's wording may differ
-   slightly):
+5. Review the permissions. If Google shows a checkbox next to each one, tick **Select all**. Click **Allow**.
+   TaskNudge asks for only four (Google's wording may differ slightly):
 
    | Google shows | Why TaskNudge needs it |
    |---|---|

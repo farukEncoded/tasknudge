@@ -19,6 +19,7 @@
 - D-016 Owner overdue alerts: only for sent tasks, grouped per run; day-off repeat rows are "Skipped"
 - D-017 Ship install/ paste bundle (3 files) + browser simulator; template via /copy link
 - D-018 Public repo github.com/farukEncoded/tasknudge, beta pre-release until field-tested
+- D-019 Paste install is 2 files (@OnlyCurrentDoc); README is the beginner install guide
 
 D-001…D-010 were proposed on 2026-12-04 04:25; the user accepted the plan on 2026-12-04 04:35 ("Create it", Smart default, buttons in, MIT, English only).
 
@@ -94,3 +95,6 @@ Decision: `npm run build` concatenates src/ into install/TaskNudge.gs (+ Sidebar
 2026-12-04 · claude-desktop/opus-5.5 · depends on: D-008, D-017 · task: T-004
 Decision: Publish at github.com/farukEncoded/tasknudge (public, MIT) with CI (npm test on Node 22), issue templates (bug, field test report, idea) and SECURITY.md. First release v1.0.0-beta.1 marked pre-release with install/ files as assets; README says beta. Commits use the owner's GitHub noreply email (the 2 unpublished commits were rewritten for this, user-approved). Why: user asked to publish open source; nothing has run in a real Google Sheet yet, so "stable 1.0.0" would overpromise. Next: v1.0.0 after docs/TESTING.md passes.
 
+## D-019 Paste install is 2 files; README is the beginner guide — active
+2026-12-05 · claude-desktop/opus-5.5 · depends on: D-007, D-017 · task: T-004
+Decision: `/** @OnlyCurrentDoc */` at the top of src/Config.js (first in the bundle) so Apps Script's auto-detected scopes stay the same four as the manifest, with spreadsheets.currentonly. Users paste only TaskNudge.gs and Sidebar.html; install/appsscript.json still ships as an optional "lock the permissions" step and for clasp. README holds the whole install + setup as 9 numbered steps with raw.githubusercontent.com links to main. Why: user asked for an install "so simple that anyone can follow"; the manifest step (Project Settings checkbox, hidden file) was the hardest one. Code uses no other scope-widening service (checked: no Drive/Gmail/Session/openById). Risk: not yet seen on a real consent screen; docs/TESTING.md phase 1 checks it. Rejected: keeping 3 files (harder), GitHub Pages site (extra setting, not needed yet).
